@@ -382,7 +382,7 @@ export default function Dashboard() {
       <div className="flex min-h-screen items-center justify-center">
         <div className="text-center">
           <div className="w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-gray-600">Loading sensor data...</p>
+          <p className="text-gray-600">Chargement des données des capteurs...</p>
         </div>
       </div>
     )
@@ -447,7 +447,7 @@ export default function Dashboard() {
               <div className="relative hidden sm:block">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <Input
-                  placeholder="Search..."
+                  placeholder="Rechercher..."
                   className="pl-10 w-[150px] sm:w-[200px] lg:w-[300px] bg-gray-800 border-gray-700 text-white placeholder:text-gray-400"
                 />
               </div>
@@ -459,7 +459,7 @@ export default function Dashboard() {
                 className="bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white shrink-0 w-full sm:w-auto"
               >
                 <Settings className="w-4 h-4 mr-2" />
-                <span className="hidden lg:inline">Admin Login</span>
+                <span className="hidden lg:inline">Connexion Admin</span>
               </Button>
             </div>
           </div>
@@ -469,14 +469,16 @@ export default function Dashboard() {
           <div className="mb-6 lg:mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <h2 className="text-2xl lg:text-3xl font-bold text-gray-900 mb-1 lg:mb-2">Digital Campus IoT</h2>
-              <p className="text-sm lg:text-base text-gray-600">Real-time smart classroom monitoring system</p>
+              <p className="text-sm lg:text-base text-gray-600">
+                Système de surveillance en temps réel des salles de classe intelligentes
+              </p>
             </div>
             <Button
               onClick={() => setBookingModalOpen(true)}
               className="bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white shrink-0 w-full sm:w-auto"
             >
               <Calendar className="w-4 h-4 mr-2" />
-              Book a Room
+              Réserver une salle
             </Button>
           </div>
 
@@ -485,7 +487,7 @@ export default function Dashboard() {
             <Card className="bg-gradient-to-br from-blue-50 to-purple-50 border-none">
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
-                  <CardTitle className="text-sm font-medium text-gray-700">CO2 Level</CardTitle>
+                  <CardTitle className="text-sm font-medium text-gray-700">Niveau CO2</CardTitle>
                   <Wind className="w-5 h-5 text-gray-400" />
                 </div>
               </CardHeader>
@@ -496,7 +498,7 @@ export default function Dashboard() {
                 </div>
                 <div className="flex items-center gap-1 text-red-600 text-sm">
                   <TrendingUp className="w-4 h-4" />
-                  <span>5.2% increase</span>
+                  <span>Augmentation de 5.2%</span>
                 </div>
               </CardContent>
             </Card>
@@ -505,7 +507,7 @@ export default function Dashboard() {
             <Card className="bg-gradient-to-br from-purple-50 to-pink-50 border-none">
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
-                  <CardTitle className="text-sm font-medium text-gray-700">Temperature</CardTitle>
+                  <CardTitle className="text-sm font-medium text-gray-700">Température</CardTitle>
                   <Thermometer className="w-5 h-5 text-gray-400" />
                 </div>
               </CardHeader>
@@ -516,7 +518,7 @@ export default function Dashboard() {
                 </div>
                 <div className="flex items-center gap-1 text-red-600 text-sm">
                   <TrendingUp className="w-4 h-4" />
-                  <span>1.8% increase</span>
+                  <span>Augmentation de 1.8%</span>
                 </div>
               </CardContent>
             </Card>
@@ -525,7 +527,7 @@ export default function Dashboard() {
             <Card className="bg-gradient-to-br from-green-50 to-emerald-50 border-none sm:col-span-2 lg:col-span-1">
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
-                  <CardTitle className="text-sm font-medium text-gray-700">Humidity</CardTitle>
+                  <CardTitle className="text-sm font-medium text-gray-700">Humidité</CardTitle>
                   <Droplets className="w-5 h-5 text-blue-400" />
                 </div>
               </CardHeader>
@@ -536,7 +538,7 @@ export default function Dashboard() {
                 </div>
                 <div className="flex items-center gap-1 text-red-600 text-sm">
                   <TrendingUp className="w-4 h-4" />
-                  <span>3.5% increase</span>
+                  <span>Augmentation de 3.5%</span>
                 </div>
               </CardContent>
             </Card>
@@ -545,7 +547,7 @@ export default function Dashboard() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Your Assets Section */}
             <div className="lg:col-span-2 space-y-6">
-              <h3 className="text-lg lg:text-xl font-bold text-gray-900">Your Assets</h3>
+              <h3 className="text-lg lg:text-xl font-bold text-gray-900">Vos actifs</h3>
 
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                 {rooms.map((room) => {
@@ -556,14 +558,14 @@ export default function Dashboard() {
                   return (
                     <Card
                       key={room.id}
-                      className={`backdrop-blur-2xl bg-white/20 border border-white/30 shadow-lg hover:shadow-xl transition-all duration-300 ${
+                      className={`backdrop-blur-xl border border-white/10 shadow-2xl hover:shadow-xl transition-all duration-300 ${
                         status.status === "occupied"
-                          ? "border-orange-400/40"
+                          ? "border-orange-200/40"
                           : status.status === "reserved"
-                            ? "border-blue-400/40"
+                            ? "border-blue-200/40"
                             : status.status === "offline"
-                              ? "border-gray-400/40"
-                              : "border-white/30"
+                              ? "border-gray-200/40"
+                              : "border-green-200/40"
                       }`}
                     >
                       <CardHeader className="pb-3">
@@ -593,22 +595,22 @@ export default function Dashboard() {
                           </div>
                           {status.status === "reserved" && (
                             <Badge variant="secondary" className="bg-blue-500 text-white hover:bg-blue-500">
-                              Reserved
+                              Réservée
                             </Badge>
                           )}
                           {status.status === "occupied" && booking && (
                             <Badge variant="secondary" className="bg-orange-500 text-white hover:bg-orange-500">
-                              Occupied
+                              Occupée
                             </Badge>
                           )}
                           {status.status === "available" && (
                             <Badge variant="secondary" className="bg-green-500 text-white hover:bg-green-500">
-                              Available
+                              Disponible
                             </Badge>
                           )}
                           {status.status === "offline" && (
                             <Badge variant="secondary" className="bg-gray-500 text-white hover:bg-gray-500">
-                              Offline
+                              Hors ligne
                             </Badge>
                           )}
                         </div>
@@ -682,19 +684,19 @@ export default function Dashboard() {
                               <span className="font-semibold text-gray-900">{reading.co2.toFixed(0)} ppm</span>
                             </div>
                             <div className="flex justify-between items-center">
-                              <span className="text-sm text-gray-600">Temperature</span>
+                              <span className="text-sm text-gray-600">Température</span>
                               <span className="font-semibold text-gray-900">{reading.temperature.toFixed(1)}°C</span>
                             </div>
                             <div className="mt-3 pt-3 border-t border-gray-200">
                               <span className="text-sm text-gray-900">
-                                Air Quality:{" "}
+                                Qualité de l'air:{" "}
                                 <span className={`font-semibold text-${status.color}-600`}>{status.quality}</span>
                               </span>
                             </div>
                           </>
                         ) : (
                           <div className="flex items-center justify-center py-8">
-                            <span className="text-sm text-gray-500">No sensor data</span>
+                            <span className="text-sm text-gray-500">Aucun capteur</span>
                           </div>
                         )}
                       </CardContent>
@@ -705,31 +707,23 @@ export default function Dashboard() {
             </div>
 
             <div className="space-y-6">
-              <h3 className="text-lg lg:text-xl font-bold text-gray-900">Alerts</h3>
+              <h3 className="text-lg lg:text-xl font-bold text-gray-900">Alertes</h3>
 
               {showAlert && Object.values(sensorReadings).some((r) => r.co2 > 900) && (
-                <Alert className="border-yellow-200 bg-yellow-50">
-                  <AlertTriangle className="w-4 h-4 text-yellow-600" />
-                  <AlertDescription className="ml-6">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex-1">
-                        <p className="font-medium text-gray-900 mb-1">Elevated CO2 level detected</p>
-                        <p className="text-xs text-gray-600">
-                          {new Date().toLocaleTimeString("en-US", {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                            second: "2-digit",
-                          })}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Button size="sm" variant="outline" className="h-7 px-2 text-xs bg-transparent">
-                          Ack
-                        </Button>
-                        <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={() => setShowAlert(false)}>
-                          <X className="w-3 h-3" />
-                        </Button>
-                      </div>
+                <Alert className="bg-yellow-50 border-yellow-200">
+                  <AlertTriangle className="h-4 w-4 text-yellow-600" />
+                  <AlertDescription className="flex items-center justify-between">
+                    <div>
+                      <p className="font-medium text-yellow-900">Niveau CO2 élevé dans la salle B205</p>
+                      <p className="text-sm text-yellow-700">15:20:39</p>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button size="sm" variant="outline" className="text-xs bg-transparent">
+                        Confirmer
+                      </Button>
+                      <Button size="sm" variant="ghost" onClick={() => setShowAlert(false)}>
+                        <X className="h-4 w-4" />
+                      </Button>
                     </div>
                   </AlertDescription>
                 </Alert>
@@ -737,40 +731,38 @@ export default function Dashboard() {
             </div>
           </div>
 
-          <div className="mt-6 lg:mt-8">
-            <Card className="backdrop-blur-xl border border-white/10 shadow-2xl bg-white/10">
-              <CardHeader>
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                  <CardTitle className="text-lg lg:text-xl font-bold">Real-time Monitoring</CardTitle>
-                  <div className="flex items-center gap-4">
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={co2Enabled}
-                        onChange={(e) => setCo2Enabled(e.target.checked)}
-                        className="w-4 h-4 accent-blue-600"
-                      />
-                      <span className="text-sm text-gray-700">CO2</span>
-                    </label>
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={tempEnabled}
-                        onChange={(e) => setTempEnabled(e.target.checked)}
-                        className="w-4 h-4 accent-blue-600"
-                      />
-                      <span className="text-sm text-gray-700">Temperature</span>
-                    </label>
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={humidityEnabled}
-                        onChange={(e) => setHumidityEnabled(e.target.checked)}
-                        className="w-4 h-4 accent-blue-600"
-                      />
-                      <span className="text-sm text-gray-700">Humidity</span>
-                    </label>
-                  </div>
+          <div className="mt-6 lg:col-span-3">
+            <Card className="backdrop-blur-xl bg-white/20 border-white/10">
+              <CardHeader className="flex flex-row items-center justify-between">
+                <CardTitle className="text-lg lg:text-xl font-bold text-gray-900">Surveillance en temps réel</CardTitle>
+                <div className="flex gap-2 lg:gap-4 flex-wrap">
+                  <label className="flex items-center gap-1.5 lg:gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={co2Enabled}
+                      onChange={(e) => setCo2Enabled(e.target.checked)}
+                      className="w-3 h-3 lg:w-4 lg:h-4 accent-cyan-600"
+                    />
+                    <span className="text-xs lg:text-sm font-medium text-gray-700">CO2</span>
+                  </label>
+                  <label className="flex items-center gap-1.5 lg:gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={tempEnabled}
+                      onChange={(e) => setTempEnabled(e.target.checked)}
+                      className="w-3 h-3 lg:w-4 lg:h-4 accent-orange-600"
+                    />
+                    <span className="text-xs lg:text-sm font-medium text-gray-700">Température</span>
+                  </label>
+                  <label className="flex items-center gap-1.5 lg:gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={humidityEnabled}
+                      onChange={(e) => setHumidityEnabled(e.target.checked)}
+                      className="w-3 h-3 lg:w-4 lg:h-4 accent-green-600"
+                    />
+                    <span className="text-xs lg:text-sm font-medium text-gray-700">Humidité</span>
+                  </label>
                 </div>
               </CardHeader>
               <CardContent>
@@ -780,7 +772,26 @@ export default function Dashboard() {
                       <LineChart data={chartData}>
                         <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
                         <XAxis dataKey="time" tick={{ fontSize: 12 }} stroke="#999" />
-                        <YAxis tick={{ fontSize: 12 }} stroke="#999" domain={[0, "auto"]} />
+                        <YAxis
+                          yAxisId="left"
+                          tick={{ fontSize: 12 }}
+                          stroke="#06b6d4"
+                          domain={[0, "auto"]}
+                          label={{ value: "CO2 (ppm)", angle: -90, position: "insideLeft", style: { fontSize: 12 } }}
+                        />
+                        <YAxis
+                          yAxisId="right"
+                          orientation="right"
+                          tick={{ fontSize: 12 }}
+                          stroke="#f97316"
+                          domain={[0, 100]}
+                          label={{
+                            value: "Temp (°C) / Humidité (%)",
+                            angle: 90,
+                            position: "insideRight",
+                            style: { fontSize: 12 },
+                          }}
+                        />
                         <Tooltip />
                         {co2Enabled && (
                           <Line
@@ -790,6 +801,7 @@ export default function Dashboard() {
                             strokeWidth={2}
                             dot={false}
                             name="CO2 (ppm)"
+                            yAxisId="left"
                           />
                         )}
                         {tempEnabled && (
@@ -799,7 +811,8 @@ export default function Dashboard() {
                             stroke="#f97316"
                             strokeWidth={2}
                             dot={false}
-                            name="Temperature (°C)"
+                            name="Température (°C)"
+                            yAxisId="right"
                           />
                         )}
                         {humidityEnabled && (
@@ -809,7 +822,8 @@ export default function Dashboard() {
                             stroke="#10b981"
                             strokeWidth={2}
                             dot={false}
-                            name="Humidity (%)"
+                            name="Humidité (%)"
+                            yAxisId="right"
                           />
                         )}
                       </LineChart>

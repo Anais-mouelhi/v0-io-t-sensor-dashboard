@@ -251,54 +251,58 @@ export function BookingModal({ open, onOpenChange }: { open: boolean; onOpenChan
     return true
   })
 
+  const timeSlots = generateTimeSlots()
+  const bookedSlots = timeSlots.filter((slot) => !isTimeSlotAvailable(slot))
+
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-2xl w-[80vw] max-h-[90vh] overflow-y-auto p-4 sm:p-6">
         <DialogHeader>
-          <DialogTitle className="text-2xl font-bold">Book a Room</DialogTitle>
+          <DialogTitle className="text-xl sm:text-2xl font-semibold">Réserver une salle</DialogTitle>
         </DialogHeader>
 
         {/* Progress Bar */}
-        <div className="flex items-center gap-2 mb-6">
-          <div className={`flex items-center gap-2 ${currentStep >= 1 ? "text-blue-600" : "text-gray-400"}`}>
+        <div className="flex items-center gap-1 mb-6 overflow-x-auto pb-2">
+          <div className={`flex items-center gap-1 ${currentStep >= 1 ? "text-blue-600" : "text-gray-400"} shrink-0`}>
             <div
-              className={`w-8 h-8 rounded-full flex items-center justify-center ${currentStep >= 1 ? "bg-blue-600 text-white" : "bg-gray-200"}`}
+              className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs sm:text-sm ${currentStep >= 1 ? "bg-blue-600 text-white" : "bg-gray-200"}`}
             >
-              {currentStep > 1 ? <Check className="w-5 h-5" /> : "1"}
+              {currentStep > 1 ? <Check className="w-3 h-3 sm:w-5 sm:h-5" /> : "1"}
             </div>
-            <span className="text-sm font-medium">Select Room</span>
+            <span className="text-[10px] sm:text-sm font-medium hidden sm:inline">Salle</span>
           </div>
-          <ChevronRight className="w-4 h-4 text-gray-400" />
-          <div className={`flex items-center gap-2 ${currentStep >= 2 ? "text-blue-600" : "text-gray-400"}`}>
+          <ChevronRight className="w-3 h-3 text-gray-400 shrink-0" />
+          <div className={`flex items-center gap-1 ${currentStep >= 2 ? "text-blue-600" : "text-gray-400"} shrink-0`}>
             <div
-              className={`w-8 h-8 rounded-full flex items-center justify-center ${currentStep >= 2 ? "bg-blue-600 text-white" : "bg-gray-200"}`}
+              className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs sm:text-sm ${currentStep >= 2 ? "bg-blue-600 text-white" : "bg-gray-200"}`}
             >
-              {currentStep > 2 ? <Check className="w-5 h-5" /> : "2"}
+              {currentStep > 2 ? <Check className="w-3 h-3 sm:w-5 sm:h-5" /> : "2"}
             </div>
-            <span className="text-sm font-medium">Choose Time</span>
+            <span className="text-[10px] sm:text-sm font-medium hidden sm:inline">Heure</span>
           </div>
-          <ChevronRight className="w-4 h-4 text-gray-400" />
-          <div className={`flex items-center gap-2 ${currentStep >= 3 ? "text-blue-600" : "text-gray-400"}`}>
+          <ChevronRight className="w-3 h-3 text-gray-400 shrink-0" />
+          <div className={`flex items-center gap-1 ${currentStep >= 3 ? "text-blue-600" : "text-gray-400"} shrink-0`}>
             <div
-              className={`w-8 h-8 rounded-full flex items-center justify-center ${currentStep >= 3 ? "bg-blue-600 text-white" : "bg-gray-200"}`}
+              className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs sm:text-sm ${currentStep >= 3 ? "bg-blue-600 text-white" : "bg-gray-200"}`}
             >
               3
             </div>
-            <span className="text-sm font-medium">Confirm</span>
+            <span className="text-[10px] sm:text-sm font-medium hidden sm:inline">Confirmer</span>
           </div>
         </div>
 
         {/* Step 1: Select Room */}
         {currentStep === 1 && (
           <div className="space-y-4">
-            <div className="flex items-center gap-4 mb-4">
-              <div className="flex gap-2">
+            <div className="flex flex-col gap-2 mb-4">
+              <div className="flex gap-2 overflow-x-auto pb-2">
                 <Button
                   variant={floorFilter === "all" ? "default" : "outline"}
                   size="sm"
                   onClick={() => setFloorFilter("all")}
+                  className="shrink-0 text-xs sm:text-sm"
                 >
-                  All Floors
+                  Tous
                 </Button>
                 {[1, 2, 3, 4].map((floor) => (
                   <Button
@@ -306,37 +310,40 @@ export function BookingModal({ open, onOpenChange }: { open: boolean; onOpenChan
                     variant={floorFilter === floor ? "default" : "outline"}
                     size="sm"
                     onClick={() => setFloorFilter(floor)}
+                    className="shrink-0 text-xs sm:text-sm"
                   >
-                    Floor {floor}
+                    Ét. {floor}
                   </Button>
                 ))}
               </div>
-              <label className="flex items-center gap-2 ml-auto">
+              <label className="flex items-center gap-2 shrink-0">
                 <input
                   type="checkbox"
                   checked={availableOnly}
                   onChange={(e) => setAvailableOnly(e.target.checked)}
                   className="w-4 h-4 accent-blue-600"
                 />
-                <span className="text-sm">Available only</span>
+                <span className="text-xs sm:text-sm">Disponible seulement</span>
               </label>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-h-[400px] overflow-y-auto">
+            <div className="grid grid-cols-1 gap-3 max-h-[400px] overflow-y-auto">
               {filteredRooms.map((room) => {
                 const status = getRoomStatus(room)
+                const isSelected = selectedRoom?.id === room.id
+
                 return (
                   <Card
                     key={room.id}
                     className={`cursor-pointer transition-all hover:shadow-md ${
-                      selectedRoom?.id === room.id ? "ring-2 ring-blue-600" : ""
+                      isSelected ? "ring-2 ring-blue-600" : ""
                     }`}
                     onClick={() => setSelectedRoom(room)}
                   >
                     <CardContent className="p-4">
                       <div className="mb-2">
                         <h4 className="font-semibold text-sm">{room.name}</h4>
-                        <p className="text-xs text-gray-500">Floor {room.floor}</p>
+                        <p className="text-xs text-gray-500">Étage {room.floor}</p>
                       </div>
                       <Badge
                         variant="secondary"
@@ -348,7 +355,9 @@ export function BookingModal({ open, onOpenChange }: { open: boolean; onOpenChan
                               : "bg-gray-100 text-gray-800"
                         }`}
                       >
-                        {status.status}
+                        {status.status === "Available" && "Disponible"}
+                        {status.status === "Occupied" && "Occupée"}
+                        {status.status === "Offline" && "Hors ligne"}
                       </Badge>
                       {room.sensor && (
                         <div className="space-y-1 text-xs">
@@ -365,9 +374,9 @@ export function BookingModal({ open, onOpenChange }: { open: boolean; onOpenChan
                           </div>
                         </div>
                       )}
-                      {selectedRoom?.id === room.id && (
+                      {isSelected && (
                         <Button size="sm" className="w-full mt-2">
-                          Selected
+                          Sélectionnée
                         </Button>
                       )}
                     </CardContent>
@@ -378,7 +387,7 @@ export function BookingModal({ open, onOpenChange }: { open: boolean; onOpenChan
 
             <div className="flex justify-end">
               <Button onClick={() => setCurrentStep(2)} disabled={!selectedRoom}>
-                Next
+                Suivant
                 <ChevronRight className="w-4 h-4 ml-1" />
               </Button>
             </div>
@@ -393,7 +402,7 @@ export function BookingModal({ open, onOpenChange }: { open: boolean; onOpenChan
                 <div className="flex items-center justify-between">
                   <div>
                     <h4 className="font-semibold">{selectedRoom.name}</h4>
-                    <p className="text-sm text-gray-600">Floor {selectedRoom.floor}</p>
+                    <p className="text-sm text-gray-600">Étage {selectedRoom.floor}</p>
                   </div>
                   {selectedRoom.sensor && (
                     <div className="flex gap-4 text-sm">
@@ -411,57 +420,59 @@ export function BookingModal({ open, onOpenChange }: { open: boolean; onOpenChan
               </CardContent>
             </Card>
 
-            <div className="grid md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
               <div>
-                <Label className="mb-2 block">Select Date</Label>
+                <Label className="mb-2 block">Sélectionner la date</Label>
                 <Calendar
                   mode="single"
                   selected={selectedDate}
                   onSelect={setSelectedDate}
                   disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
-                  className="rounded-md border"
+                  className="rounded-md border w-full"
                 />
               </div>
 
               <div className="space-y-4">
                 <div>
-                  <Label className="mb-2 block">Duration</Label>
+                  <Label className="mb-2 block">Durée</Label>
                   <Select value={duration.toString()} onValueChange={(v) => setDuration(Number.parseFloat(v))}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="0.5">30 minutes</SelectItem>
-                      <SelectItem value="1">1 hour</SelectItem>
-                      <SelectItem value="1.5">1.5 hours</SelectItem>
-                      <SelectItem value="2">2 hours</SelectItem>
-                      <SelectItem value="3">3 hours</SelectItem>
-                      <SelectItem value="4">4 hours</SelectItem>
+                      <SelectItem value="1">1 heure</SelectItem>
+                      <SelectItem value="1.5">1.5 heures</SelectItem>
+                      <SelectItem value="2">2 heures</SelectItem>
+                      <SelectItem value="3">3 heures</SelectItem>
+                      <SelectItem value="4">4 heures</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
 
                 <div>
-                  <Label className="mb-2 block">Select Time</Label>
-                  <div className="grid grid-cols-4 gap-2 max-h-[300px] overflow-y-auto p-2 border rounded-md">
-                    {generateTimeSlots().map((time) => {
-                      const available = isTimeSlotAvailable(time)
+                  <Label className="mb-2 block">Sélectionner l'heure</Label>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[300px] overflow-y-auto p-2 border rounded-md">
+                    {timeSlots.map((slot) => {
+                      const isBooked = bookedSlots.includes(slot)
+                      const isSelectedSlot = selectedTime === slot
+
                       return (
                         <Button
-                          key={time}
-                          variant={selectedTime === time ? "default" : "outline"}
+                          key={slot}
+                          variant={isSelectedSlot ? "default" : "outline"}
                           size="sm"
-                          disabled={!available}
-                          onClick={() => setSelectedTime(time)}
-                          className={`${
-                            !available
+                          disabled={isBooked}
+                          onClick={() => setSelectedTime(slot)}
+                          className={`text-xs sm:text-sm ${
+                            isBooked
                               ? "opacity-50 cursor-not-allowed"
-                              : available
+                              : isSelectedSlot
                                 ? "hover:bg-green-50 hover:border-green-300"
                                 : ""
                           }`}
                         >
-                          {time}
+                          {slot}
                         </Button>
                       )
                     })}
@@ -473,10 +484,10 @@ export function BookingModal({ open, onOpenChange }: { open: boolean; onOpenChan
             {selectedDate && selectedTime && (
               <Card className="bg-green-50 border-green-200">
                 <CardContent className="p-4">
-                  <h4 className="font-semibold mb-2">Booking Summary</h4>
+                  <h4 className="font-semibold mb-2">Résumé de la réservation</h4>
                   <div className="space-y-1 text-sm">
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Room:</span>
+                      <span className="text-gray-600">Salle:</span>
                       <span className="font-medium">{selectedRoom.name}</span>
                     </div>
                     <div className="flex justify-between">
@@ -484,11 +495,11 @@ export function BookingModal({ open, onOpenChange }: { open: boolean; onOpenChan
                       <span className="font-medium">{selectedDate.toLocaleDateString()}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Time:</span>
+                      <span className="text-gray-600">Heure:</span>
                       <span className="font-medium">{selectedTime}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Duration:</span>
+                      <span className="text-gray-600">Durée:</span>
                       <span className="font-medium">{duration === 0.5 ? "30 min" : `${duration}h`}</span>
                     </div>
                   </div>
@@ -499,10 +510,10 @@ export function BookingModal({ open, onOpenChange }: { open: boolean; onOpenChan
             <div className="flex justify-between">
               <Button variant="outline" onClick={() => setCurrentStep(1)}>
                 <ChevronLeft className="w-4 h-4 mr-1" />
-                Back
+                Retour
               </Button>
               <Button onClick={() => setCurrentStep(3)} disabled={!selectedTime}>
-                Next
+                Suivant
                 <ChevronRight className="w-4 h-4 ml-1" />
               </Button>
             </div>
@@ -514,12 +525,12 @@ export function BookingModal({ open, onOpenChange }: { open: boolean; onOpenChan
           <div className="space-y-4">
             <Card className="bg-blue-50 border-blue-200">
               <CardContent className="p-4">
-                <h4 className="font-semibold mb-3">Booking Summary</h4>
+                <h4 className="font-semibold mb-3">Résumé de la réservation</h4>
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Room:</span>
+                    <span className="text-gray-600">Salle:</span>
                     <span className="font-medium">
-                      {selectedRoom.name} (Floor {selectedRoom.floor})
+                      {selectedRoom.name} (Étage {selectedRoom.floor})
                     </span>
                   </div>
                   <div className="flex justify-between">
@@ -527,7 +538,7 @@ export function BookingModal({ open, onOpenChange }: { open: boolean; onOpenChan
                     <span className="font-medium">{selectedDate.toLocaleDateString()}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Time:</span>
+                    <span className="text-gray-600">Heure:</span>
                     <span className="font-medium">
                       {selectedTime} - {(() => {
                         const [h, m] = selectedTime.split(":").map(Number)
@@ -538,57 +549,70 @@ export function BookingModal({ open, onOpenChange }: { open: boolean; onOpenChan
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Duration:</span>
+                    <span className="text-gray-600">Durée:</span>
                     <span className="font-medium">
-                      {duration === 0.5 ? "30 minutes" : `${duration} hour${duration > 1 ? "s" : ""}`}
+                      {duration === 0.5 ? "30 minutes" : `${duration} heure${duration > 1 ? "s" : ""}`}
                     </span>
                   </div>
                 </div>
               </CardContent>
             </Card>
 
-            <div className="space-y-4">
+            <div className="space-y-3 sm:space-y-4">
               <div>
-                <Label htmlFor="userName">Name *</Label>
+                <Label htmlFor="userName" className="text-sm">
+                  Nom complet <span className="text-red-500">*</span>
+                </Label>
                 <Input
                   id="userName"
-                  placeholder="Enter your name"
                   value={userName}
                   onChange={(e) => setUserName(e.target.value)}
+                  placeholder="Entrez votre nom"
+                  required
                   className="mt-1"
                 />
               </div>
+
               <div>
-                <Label htmlFor="userEmail">Email (optional)</Label>
+                <Label htmlFor="userEmail" className="text-sm">
+                  Email (optionnel)
+                </Label>
                 <Input
                   id="userEmail"
                   type="email"
-                  placeholder="your@email.com"
                   value={userEmail}
                   onChange={(e) => setUserEmail(e.target.value)}
+                  placeholder="votre@email.com"
                   className="mt-1"
                 />
               </div>
+
               <div>
-                <Label htmlFor="purpose">Purpose (optional)</Label>
+                <Label htmlFor="purpose" className="text-sm">
+                  Objectif (optionnel)
+                </Label>
                 <Textarea
                   id="purpose"
-                  placeholder="What is this booking for?"
                   value={purpose}
                   onChange={(e) => setPurpose(e.target.value)}
-                  className="mt-1"
+                  placeholder="Décrivez le but de votre réservation"
                   rows={3}
+                  className="mt-1"
                 />
               </div>
             </div>
 
-            <div className="flex justify-between">
-              <Button variant="outline" onClick={() => setCurrentStep(2)}>
+            <div className="flex flex-col sm:flex-row justify-between gap-2 sm:gap-0">
+              <Button variant="outline" onClick={() => setCurrentStep(2)} className="w-full sm:w-auto">
                 <ChevronLeft className="w-4 h-4 mr-1" />
-                Back
+                Retour
               </Button>
-              <Button onClick={handleConfirmBooking} disabled={loading || !userName.trim()}>
-                {loading ? "Booking..." : "Confirm Booking"}
+              <Button
+                onClick={handleConfirmBooking}
+                disabled={!userName.trim() || loading}
+                className="w-full sm:w-auto"
+              >
+                {loading ? "Réservation..." : "Confirmer la réservation"}
               </Button>
             </div>
           </div>

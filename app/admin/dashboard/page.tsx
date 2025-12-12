@@ -144,8 +144,8 @@ export default function AdminDashboard() {
 
     if (error) {
       toast({
-        title: "Error",
-        description: "Failed to fetch devices",
+        title: "Erreur",
+        description: "Échec du chargement des appareils",
         variant: "destructive",
       })
     } else {
@@ -170,10 +170,10 @@ export default function AdminDashboard() {
     const status = getConnectionStatus(device)
 
     const configs = {
-      online: { icon: SignalHigh, color: "bg-green-500", text: "Online" },
-      pending: { icon: Clock, color: "bg-yellow-500", text: "Pending" },
-      idle: { icon: SignalLow, color: "bg-orange-500", text: "Idle" },
-      offline: { icon: Signal, color: "bg-red-500", text: "Offline" },
+      online: { icon: SignalHigh, color: "bg-green-500", text: "En ligne" },
+      pending: { icon: Clock, color: "bg-yellow-500", text: "En attente" },
+      idle: { icon: SignalLow, color: "bg-orange-500", text: "Inactif" },
+      offline: { icon: Signal, color: "bg-red-500", text: "Hors ligne" },
     }
 
     const config = configs[status]
@@ -207,10 +207,10 @@ export default function AdminDashboard() {
     const diffHours = Math.floor(diffMs / (1000 * 60 * 60))
     const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24))
 
-    if (diffMins < 1) return "Just now"
-    if (diffMins < 60) return `${diffMins} min ago`
-    if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? "s" : ""} ago`
-    return `${diffDays} day${diffDays > 1 ? "s" : ""} ago`
+    if (diffMins < 1) return "À l'instant"
+    if (diffMins < 60) return `Il y a ${diffMins} min`
+    if (diffHours < 24) return `Il y a ${diffHours} heure${diffHours > 1 ? "s" : ""}`
+    return `Il y a ${diffDays} jour${diffDays > 1 ? "s" : ""}`
   }
 
   const handleAssignRoom = (device: Device) => {
@@ -224,21 +224,21 @@ export default function AdminDashboard() {
   }
 
   const handleRemoveAssignment = async (device: Device) => {
-    if (!confirm("Remove room assignment for this device?")) return
+    if (!confirm("Supprimer l'assignation de la salle pour cet appareil ?")) return
 
     const supabase = createClient()
     const { error } = await supabase.from("devices").update({ room_id: null, device_name: null }).eq("id", device.id)
 
     if (error) {
       toast({
-        title: "Error",
-        description: "Failed to remove assignment",
+        title: "Erreur",
+        description: "Échec de la suppression de l'assignation",
         variant: "destructive",
       })
     } else {
       toast({
-        title: "Success",
-        description: "Device assignment removed",
+        title: "Succès",
+        description: "Assignation de l'appareil supprimée",
       })
       fetchDevices()
     }
@@ -268,8 +268,8 @@ export default function AdminDashboard() {
                 <Building2 className="h-5 w-5 text-white" />
               </div>
               <div>
-                <h1 className="text-lg font-bold text-slate-900">IoT Room Management</h1>
-                <p className="text-xs text-slate-500">Device Administration</p>
+                <h1 className="text-lg font-bold text-slate-900">Gestion des salles IoT</h1>
+                <p className="text-xs text-slate-500">Administration des appareils</p>
               </div>
             </div>
 
@@ -280,7 +280,7 @@ export default function AdminDashboard() {
               </div>
               <Button variant="outline" size="sm" onClick={handleLogout}>
                 <LogOut className="h-4 w-4 mr-2" />
-                Logout
+                Déconnexion
               </Button>
             </div>
           </div>
@@ -293,7 +293,7 @@ export default function AdminDashboard() {
           <Card className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-500">Total Devices</p>
+                <p className="text-sm text-slate-500">Appareils totaux</p>
                 <p className="text-2xl font-bold">{devices.length}</p>
               </div>
               <Waves className="h-8 w-8 text-slate-400" />
@@ -302,7 +302,7 @@ export default function AdminDashboard() {
           <Card className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-500">Online</p>
+                <p className="text-sm text-slate-500">En ligne</p>
                 <p className="text-2xl font-bold text-green-600">{stats.online}</p>
               </div>
               <SignalHigh className="h-8 w-8 text-green-500" />
@@ -311,7 +311,7 @@ export default function AdminDashboard() {
           <Card className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-500">Pending</p>
+                <p className="text-sm text-slate-500">En attente</p>
                 <p className="text-2xl font-bold text-yellow-600">{stats.pending}</p>
               </div>
               <Clock className="h-8 w-8 text-yellow-500" />
@@ -320,7 +320,7 @@ export default function AdminDashboard() {
           <Card className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-500">Offline</p>
+                <p className="text-sm text-slate-500">Hors ligne</p>
                 <p className="text-2xl font-bold text-red-600">{stats.offline}</p>
               </div>
               <Signal className="h-8 w-8 text-red-500" />
@@ -335,7 +335,7 @@ export default function AdminDashboard() {
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                 <Input
-                  placeholder="Search devices..."
+                  placeholder="Rechercher des appareils..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="pl-9"
@@ -348,10 +348,10 @@ export default function AdminDashboard() {
                 onChange={(e) => setFilterStatus(e.target.value)}
                 className="px-3 py-2 border border-slate-200 rounded-md text-sm"
               >
-                <option value="all">All Devices</option>
-                <option value="online">Online Only</option>
-                <option value="offline">Offline Only</option>
-                <option value="pending">Pending Configuration</option>
+                <option value="all">Tous les appareils</option>
+                <option value="online">En ligne seulement</option>
+                <option value="offline">Hors ligne seulement</option>
+                <option value="pending">Configuration en attente</option>
               </select>
               <Button variant="outline" size="sm" onClick={fetchDevices}>
                 <RefreshCw className="h-4 w-4" />
@@ -367,19 +367,19 @@ export default function AdminDashboard() {
               <thead className="bg-slate-50 border-b border-slate-200">
                 <tr>
                   <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
-                    Device Name
+                    Nom de l'appareil
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
-                    MAC Address
+                    Adresse MAC
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
-                    Room
+                    Salle
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
-                    Status
+                    Statut
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
-                    Last Seen
+                    Dernière connexion
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
                     Actions
@@ -390,7 +390,7 @@ export default function AdminDashboard() {
                 {loading ? (
                   <tr>
                     <td colSpan={6} className="px-6 py-12 text-center text-slate-500">
-                      Loading devices...
+                      Chargement des appareils...
                     </td>
                   </tr>
                 ) : filteredDevices.length === 0 ? (
@@ -398,12 +398,12 @@ export default function AdminDashboard() {
                     <td colSpan={6} className="px-6 py-12">
                       <div className="text-center">
                         <Waves className="mx-auto h-12 w-12 text-slate-300 mb-3" />
-                        <h3 className="text-lg font-medium text-slate-900 mb-1">No Devices Detected</h3>
+                        <h3 className="text-lg font-medium text-slate-900 mb-1">Aucun appareil détecté</h3>
                         <p className="text-sm text-slate-500 mb-2">
-                          Waiting for ESP32 devices to connect and register...
+                          En attente de la connexion et de l'enregistrement des appareils ESP32...
                         </p>
                         <p className="text-xs text-slate-400">
-                          New devices will appear here automatically when they connect.
+                          Les nouveaux appareils apparaîtront ici automatiquement lorsqu'ils se connectent.
                         </p>
                       </div>
                     </td>
@@ -425,12 +425,12 @@ export default function AdminDashboard() {
                             <div className="font-medium text-slate-900">{device.room_name}</div>
                             {device.floor && (
                               <div className="text-xs text-slate-500">
-                                Floor {device.floor}, {device.building}
+                                Étage {device.floor}, {device.building}
                               </div>
                             )}
                           </div>
                         ) : (
-                          <span className="text-slate-400 italic">Not Assigned</span>
+                          <span className="text-slate-400 italic">Non assigné</span>
                         )}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">{getStatusBadge(device)}</td>
@@ -444,7 +444,7 @@ export default function AdminDashboard() {
                           {!device.room_id ? (
                             <Button size="sm" variant="outline" onClick={() => handleAssignRoom(device)}>
                               <Plus className="h-3 w-3 mr-1" />
-                              Assign Room
+                              Assigner une salle
                             </Button>
                           ) : (
                             <>

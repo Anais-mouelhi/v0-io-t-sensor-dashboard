@@ -79,8 +79,8 @@ export default function AdminLogin() {
               <Building2 className="h-6 w-6 text-white" />
             </div>
           </div>
-          <CardTitle className="text-2xl font-bold">IoT Room Management</CardTitle>
-          <CardDescription>Sign in to access the admin dashboard</CardDescription>
+          <CardTitle className="text-2xl font-bold">Gestion des salles IoT</CardTitle>
+          <CardDescription>Connectez-vous pour accéder au tableau de bord admin</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleLogin} className="space-y-4">
@@ -103,11 +103,11 @@ export default function AdminLogin() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">Mot de passe</Label>
               <Input
                 id="password"
                 type="password"
-                placeholder="Enter your password"
+                placeholder="Entrez votre mot de passe"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
@@ -115,10 +115,10 @@ export default function AdminLogin() {
             </div>
 
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Signing in..." : "Sign In"}
+              {loading ? "Connexion..." : "Se connecter"}
             </Button>
 
-            <p className="text-sm text-center text-muted-foreground">Demo credentials: admin@campus.com / admin123</p>
+            <p className="text-sm text-center text-muted-foreground">Identifiants démo: admin@campus.com / admin123</p>
           </form>
         </CardContent>
       </Card>
