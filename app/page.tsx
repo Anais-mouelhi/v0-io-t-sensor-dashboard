@@ -2,32 +2,28 @@
 
 import { useState, useEffect } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
-import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Button } from "@/components/ui/button"
+import { Alert as AlertComponent, AlertDescription } from "@/components/ui/alert"
 import {
-  Search,
-  Bell,
-  Settings,
-  TrendingUp,
   AlertTriangle,
-  LayoutDashboard,
-  FileText,
-  Wrench,
-  Users,
-  Wind,
-  Thermometer,
   Droplets,
+  Thermometer,
+  Wind,
   X,
+  Bell,
   Calendar,
+  Search,
+  Settings,
+  Menu,
   Volume2,
   Lightbulb,
-  Menu,
+  CheckCircle2,
 } from "lucide-react"
-import { Line, LineChart, XAxis, YAxis, CartesianGrid, ResponsiveContainer, Tooltip } from "recharts"
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts"
 import { createBrowserClient } from "@/lib/supabase"
-import { BookingModal } from "@/components/booking-modal" // Import BookingModal component
+import { BookingModal } from "@/components/booking-modal"
+import { LayoutDashboard, FileText, Wrench, Users, TrendingUp } from "lucide-react"
 
 type SensorReading = {
   id: string
@@ -61,6 +57,18 @@ type Booking = {
   confirmed_at: string | null
 }
 
+type GeneratedAlert = {
+  id: string
+  room_id: string
+  room_name: string
+  type: "co2" | "temperature" | "humidity"
+  message: string
+  value: number
+  threshold: number
+  timestamp: string
+  acknowledged: boolean
+}
+
 export default function Dashboard() {
   const [rooms, setRooms] = useState<Room[]>([])
   const [sensorReadings, setSensorReadings] = useState<Record<string, SensorReading>>({})
@@ -76,6 +84,8 @@ export default function Dashboard() {
   const [humidityEnabled, setHumidityEnabled] = useState(true)
   const [bookingModalOpen, setBookingModalOpen] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+
+  const [generatedAlerts, setGeneratedAlerts] = useState<GeneratedAlert[]>([])
 
   const fetchData = async () => {
     try {
@@ -203,6 +213,60 @@ export default function Dashboard() {
         })
         setActiveBookings(bookingsByRoom)
       }
+
+      const alerts: GeneratedAlert[] = []
+
+      roomsWithSensorData.forEach(({ room, sensorData }) => {
+        if (sensorData) {
+          // CO2 alert (> 1000 ppm is high)
+          if (sensorData.co2 > 1000) {
+            alerts.push({
+              id: `co2-${room.id}`,
+              room_id: room.id,
+              room_name: room.name,
+              type: "co2",
+              message: `Niveau CO2 élevé dans ${room.name}`,
+              value: sensorData.co2,
+              threshold: 1000,
+              timestamp: sensorData.timestamp,
+              acknowledged: false,
+            })
+          }
+
+          // Temperature alert (> 26°C is high)
+          if (sensorData.temperature > 26) {
+            alerts.push({
+              id: `temp-${room.id}`,
+              room_id: room.id,
+              room_name: room.name,
+              type: "temperature",
+              message: `Température élevée dans ${room.name}`,
+              value: sensorData.temperature,
+              threshold: 26,
+              timestamp: sensorData.timestamp,
+              acknowledged: false,
+            })
+          }
+
+          // Humidity alert (> 70% is high)
+          if (sensorData.humidity > 70) {
+            alerts.push({
+              id: `humid-${room.id}`,
+              room_id: room.id,
+              room_name: room.name,
+              type: "humidity",
+              message: `Humidité élevée dans ${room.name}`,
+              value: sensorData.humidity,
+              threshold: 70,
+              timestamp: sensorData.timestamp,
+              acknowledged: false,
+            })
+          }
+        }
+      })
+
+      console.log("[v0] Generated alerts:", alerts)
+      setGeneratedAlerts(alerts)
     } catch (error) {
       console.error("[v0] Error fetching data:", error)
     } finally {
@@ -377,6 +441,36 @@ export default function Dashboard() {
     }
   }
 
+  const getAlertIcon = (type: string) => {
+    switch (type) {
+      case "co2":
+        return <Wind className="h-4 w-4 text-yellow-600" />
+      case "temperature":
+        return <Thermometer className="h-4 w-4 text-orange-600" />
+      case "humidity":
+        return <Droplets className="h-4 w-4 text-blue-600" />
+      default:
+        return <AlertTriangle className="h-4 w-4 text-yellow-600" />
+    }
+  }
+
+  const getAlertColor = (type: string) => {
+    switch (type) {
+      case "co2":
+        return "bg-yellow-50 border-yellow-200"
+      case "temperature":
+        return "bg-orange-50 border-orange-200"
+      case "humidity":
+        return "bg-blue-50 border-blue-200"
+      default:
+        return "bg-yellow-50 border-yellow-200"
+    }
+  }
+
+  const acknowledgeAlert = (alertId: string) => {
+    setGeneratedAlerts((prev) => prev.filter((a) => a.id !== alertId))
+  }
+
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
@@ -389,7 +483,7 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="flex h-screen bg-gradient-to-br from-gray-50 to-gray-100">
       <aside
         className={`
         fixed lg:static inset-y-0 left-0 z-50
@@ -425,7 +519,7 @@ export default function Dashboard() {
       )}
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col">
         <header className="border-b border-gray-800 px-4 lg:px-8 py-3 lg:py-4 bg-popover-foreground">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 lg:gap-3">
@@ -446,7 +540,7 @@ export default function Dashboard() {
             <div className="flex items-center gap-2 lg:gap-4">
               <div className="relative hidden sm:block">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                <Input
+                <input
                   placeholder="Rechercher..."
                   className="pl-10 w-[150px] sm:w-[200px] lg:w-[300px] bg-gray-800 border-gray-700 text-white placeholder:text-gray-400"
                 />
@@ -465,7 +559,8 @@ export default function Dashboard() {
           </div>
         </header>
 
-        <main className="flex-1 px-4 lg:px-8 py-4 lg:py-6 overflow-auto">
+        {/* Content */}
+        <main className="flex-1 overflow-auto p-4 md:p-8">
           <div className="mb-6 lg:mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <h2 className="text-2xl lg:text-3xl font-bold text-gray-900 mb-1 lg:mb-2">Digital Campus IoT</h2>
@@ -482,7 +577,7 @@ export default function Dashboard() {
             </Button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6 mb-6 lg:mb-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-8 mt-6 md:mt-8">
             {/* CO2 Level Card */}
             <Card className="bg-gradient-to-br from-blue-50 to-purple-50 border-none">
               <CardHeader className="pb-3">
@@ -544,7 +639,7 @@ export default function Dashboard() {
             </Card>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-8 mt-6 md:mt-8">
             {/* Your Assets Section */}
             <div className="lg:col-span-2 space-y-6">
               <h3 className="text-lg lg:text-xl font-bold text-gray-900">Vos actifs</h3>
@@ -706,28 +801,58 @@ export default function Dashboard() {
               </div>
             </div>
 
-            <div className="space-y-6">
-              <h3 className="text-lg lg:text-xl font-bold text-gray-900">Alertes</h3>
+            {/* Alerts Panel */}
+            <div className="lg:col-span-1">
+              <h3 className="text-lg lg:text-xl font-bold text-gray-900 mb-4">Alertes</h3>
 
-              {showAlert && Object.values(sensorReadings).some((r) => r.co2 > 900) && (
-                <Alert className="bg-yellow-50 border-yellow-200">
-                  <AlertTriangle className="h-4 w-4 text-yellow-600" />
-                  <AlertDescription className="flex items-center justify-between">
-                    <div>
-                      <p className="font-medium text-yellow-900">Niveau CO2 élevé dans la salle B205</p>
-                      <p className="text-sm text-yellow-700">15:20:39</p>
-                    </div>
-                    <div className="flex gap-2">
-                      <Button size="sm" variant="outline" className="text-xs bg-transparent">
-                        Confirmer
-                      </Button>
-                      <Button size="sm" variant="ghost" onClick={() => setShowAlert(false)}>
-                        <X className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </AlertDescription>
-                </Alert>
-              )}
+              <div className="space-y-3">
+                {generatedAlerts.length === 0 ? (
+                  <Card className="backdrop-blur-xl border border-white/10 shadow-2xl bg-white/20">
+                    <CardContent className="p-6 text-center">
+                      <CheckCircle2 className="h-12 w-12 text-green-500 mx-auto mb-2" />
+                      <p className="text-sm text-gray-600">Aucune alerte active</p>
+                    </CardContent>
+                  </Card>
+                ) : (
+                  generatedAlerts.map((alert) => (
+                    <AlertComponent key={alert.id} className={getAlertColor(alert.type)}>
+                      {getAlertIcon(alert.type)}
+                      <AlertDescription className="flex items-start justify-between gap-2">
+                        <div className="flex-1">
+                          <p className="font-medium text-gray-900">{alert.message}</p>
+                          <p className="text-sm text-gray-600 mt-1">
+                            {alert.type === "co2" && `${alert.value.toFixed(0)} ppm (seuil: ${alert.threshold} ppm)`}
+                            {alert.type === "temperature" &&
+                              `${alert.value.toFixed(1)}°C (seuil: ${alert.threshold}°C)`}
+                            {alert.type === "humidity" && `${alert.value.toFixed(1)}% (seuil: ${alert.threshold}%)`}
+                          </p>
+                          <p className="text-xs text-gray-500 mt-1">
+                            {new Date(alert.timestamp).toLocaleTimeString("fr-FR")}
+                          </p>
+                        </div>
+                        <div className="flex gap-1 flex-shrink-0">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="text-xs h-8 bg-white/50"
+                            onClick={() => acknowledgeAlert(alert.id)}
+                          >
+                            OK
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-8 w-8 p-0"
+                            onClick={() => acknowledgeAlert(alert.id)}
+                          >
+                            <X className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </AlertDescription>
+                    </AlertComponent>
+                  ))
+                )}
+              </div>
             </div>
           </div>
 
